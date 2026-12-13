@@ -52,6 +52,10 @@ Check a short reply from standard input (`-`).
 echo '说白了，关键在于：先跑起来。' | copy-lint --mode reply -
 ```
 
+> [!TIP]
+> copy-lint is the check Ipsion's agents run before any draft goes out.
+> [See it run on ipsion.ai](https://ipsion.ai/?utm_source=github&utm_medium=oss&utm_campaign=copy-lint).
+
 ## What it checks
 
 - **English drafts:** banned buzzwords, stock openers, binary contrasts, colon reveals, summary endings, and repeated em dashes.
@@ -87,6 +91,10 @@ The English rules are based on [no-ai-slop](https://github.com/petergyang/no-ai-
 - **MIT:** Peter Yang’s pattern catalog and English word lists are kept unchanged in `upstream/no-ai-slop/`, with his license in `LICENSE-MIT`. `src/copy_lint/rules_en.py` is also MIT.
 - **Apache-2.0:** Everything else is by Ipsion Labs. See `LICENSE`. `NOTICE` lists which parts are whose.
 
-## Ipsion
+## Use the whole system
 
-`copy-lint` runs locally and leaves edits to you. [Ipsion](https://ipsion.ai/join/?utm_source=github&utm_medium=oss&utm_campaign=copy-lint) is a paid agent team that drafts, checks, and rewrites in your voice, then sends with your approval.
+copy-lint flags phrases and suggests fixes. It does not rewrite your draft.
+Ipsion is ready to use: its agents draft, check and rewrite in your voice, and send only with your OK.
+[Try it on ipsion.ai](https://ipsion.ai/?utm_source=github&utm_medium=oss&utm_campaign=copy-lint).
+
+Learn more: [Help center](https://ipsion.ai/help/?utm_source=github&utm_medium=oss&utm_campaign=copy-lint) · [Weekly live build sessions](https://ipsion.ai/weekly/?utm_source=github&utm_medium=oss&utm_campaign=copy-lint) · [Blog](https://ipsion.ai/blog/?utm_source=github&utm_medium=oss&utm_campaign=copy-lint)
