@@ -1,47 +1,78 @@
+![copy-lint: find stock phrases in English and Chinese drafts, line by line](assets/banner.png)
+
 # copy-lint
 
-A linter for drafts. It flags the patterns that make writing read as machine-made, in English and Chinese (去 AI 味): banned buzzwords, "it's not X, it's Y", colon reveals, throat-clearing openers, summary endings, em-dash habits, 「说白了」 openers, 「不是……是……」, long 、 lists and more. It points at the line and says what to do. It does not rewrite your text.
+[![License: Apache-2.0 and MIT](https://img.shields.io/badge/license-Apache--2.0%20%2B%20MIT-blue.svg)](NOTICE) ![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue.svg) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen.svg)
 
-The English rules are built on [no-ai-slop](https://github.com/petergyang/no-ai-slop) by **Peter Yang** (MIT). His skill is the editing guide; this package turns its pattern catalog into checks you can run in CI, a pre-commit hook or a send button. The Chinese rules, the short-reply rules and the engine are new.
+**Find stock phrases in English and Chinese drafts. Get the line, column, and a suggested fix in under a minute.**
 
-## Install (60 seconds)
+For writers and developers who want an editing check before they publish a post or send a reply.
+
+![A two-line draft with four stock phrases underlined, and copy-lint's output pointing at each one with a fix](assets/before-after.png)
+
+It points at the line and column and says what to do. Your draft stays as you wrote it. The full run on [`examples/two-lines.md`](examples/two-lines.md), including one hint the picture leaves out:
+
+```text
+$ copy-lint --mode reply examples/two-lines.md
+examples/two-lines.md:1:1: warn stock-opener "Great question" | Stock opener that praises or thanks first. Fix: Start with the point
+examples/two-lines.md:1:17: warn binary-contrast "it's not just a tool, it's a" | Binary contrast ("not X, it's Y"). Fix: State Y directly
+examples/two-lines.md:1:26: hint empty-adverb "just" | Often-empty adverb. Fix: Cut it unless it carries emphasis or the writer's rhythm
+examples/two-lines.md:2:1: warn zh-bottom-line-opener "说白了" | 「说白了」式开头. Fix: 直接说那句话
+examples/two-lines.md:2:5: warn zh-colon-reveal "关键在于：" | 冒号揭晓（「关键在于：……」）. Fix: 直接把那句话说出来
+5 finding(s), 4 failing
+```
+
+## Quick start
+
+You need Python 3.8+. `copy-lint` uses only the standard library.
 
 ```bash
+git clone https://github.com/ipsion-labs/copy-lint
+cd copy-lint
 python3 -m venv .venv && . .venv/bin/activate
 pip install .            # from a clone of this repo; no dependencies
 copy-lint --list-rules
 ```
 
-Python 3.8+. Standard library only.
-
-## Example
+Check the example draft.
 
 ```bash
-$ copy-lint examples/draft.md
+copy-lint examples/draft.md
+```
+
+The first finding looks like this. `1:1` means line 1, column 1.
+
+```text
 examples/draft.md:1:1: warn stock-opener "Great question" | Stock opener that praises or thanks first. Fix: Start with the point
-examples/draft.md:1:46: warn binary-contrast "it's not just a tool, it's a" | Binary contrast ("not X, it's Y"). Fix: State Y directly
-examples/draft.md:3:1: warn colon-reveal "Here's the thing: m" | Colon reveal ("The best part: it learns"). Fix: Say it as one plain sentence
-examples/draft.md:5:1: warn summary-ending "Ultimately," | Summary-recap ending. Fix: End on the last concrete point instead
-...
-$ echo $?
-1
 ```
+
+Check a short reply from standard input (`-`).
 
 ```bash
-$ echo '说白了，关键在于：先跑起来。' | copy-lint --mode reply -
-<stdin>:1:1: warn zh-bottom-line-opener "说白了" | 「说白了」式开头. Fix: 直接说那句话
-<stdin>:1:5: warn zh-colon-reveal "关键在于：" | 冒号揭晓（「关键在于：……」）. Fix: 直接把那句话说出来
+echo '说白了，关键在于：先跑起来。' | copy-lint --mode reply -
 ```
 
-Options:
+## What it checks
 
-- `--mode auto|post|reply`: `reply` applies short-copy rules (no em dash at all) and the Chinese reply cap (90 characters, at least one 语气词 as a hint). `auto` treats text under 120 English words or 150 Chinese characters as short.
-- `--json`: findings as JSON, keyed by file.
-- `--disable rule-a,rule-b`: skip rules.
-- `--strict`: hints fail the run too.
-- Exit code: `0` clean, `1` at least one warning, `2` bad input.
+- **English drafts:** banned buzzwords, stock openers, binary contrasts, colon reveals, summary endings, and repeated em dashes.
+- **Chinese drafts (去 AI 味):** 「说白了」 openers, 「不是……是……」 contrasts, long lists joined with `、`, and other stock patterns.
+- **Short replies:** tighter rules for short copy, including no em dashes. Chinese replies have a 90-character cap and a hint to include at least one 语气词.
 
-Use it from Python:
+A match is a reason to reread a line. It cannot tell you who wrote it. Keep wording that fits your voice and disable rules that don’t.
+
+## CLI options
+
+| Option | Use |
+|---|---|
+| `--mode auto\|post\|reply` | Choose a mode. `auto` treats text under 120 English words or 150 Chinese characters as short. `reply` applies the short-copy rules. |
+| `--json` | Get findings as JSON, keyed by file. |
+| `--disable rule-a,rule-b` | Skip the named rules. |
+| `--strict` | Make hints fail the run too. |
+| `--list-rules` | List the rules. |
+
+Use the exit code in CI, a pre-commit hook, or a send button. By default, `0` means clean, `1` means at least one warning, and `2` means bad input. With `--strict`, hints also return a failing result.
+
+## Use from Python
 
 ```python
 from copy_lint import lint
@@ -49,19 +80,13 @@ for f in lint("Here's the thing: it works."):
     print(f["rule"], f["line"], f["col"], f["fix"])
 ```
 
-## Self-host vs Ipsion
-
-| | copy-lint (this repo) | Ipsion |
-|---|---|---|
-| What you get | The checks, on your machine | An agent team that drafts, lints, rewrites and sends for you |
-| Rewrites | No, it points at lines | Yes, in your voice, on your OK |
-| Languages | English, Chinese | English, Chinese |
-| Cost | Free, Apache-2.0 / MIT | Paid plans |
-| Start | `pip install .` | [ipsion.ai/join](https://ipsion.ai/join/?utm_source=github&utm_medium=oss&utm_campaign=copy-lint) |
-
 ## Credits and license
 
-- Pattern catalog and English word lists: Peter Yang, [no-ai-slop](https://github.com/petergyang/no-ai-slop), MIT. His files are kept unchanged in `upstream/no-ai-slop/` with his license in `LICENSE-MIT`. `src/copy_lint/rules_en.py` is MIT.
-- Everything else: Ipsion Labs, Apache-2.0 (`LICENSE`). `NOTICE` lists which parts are whose.
+The English rules are based on [no-ai-slop](https://github.com/petergyang/no-ai-slop), the editing guide by **Peter Yang** (MIT). This package turns its pattern catalog into runnable checks. The Chinese rules, short-reply rules, and lint engine are new.
 
-A linter catches the shape of a pattern, not intent. Treat a finding as a prompt to reread the line; `--disable` what does not fit your voice.
+- **MIT:** Peter Yang’s pattern catalog and English word lists are kept unchanged in `upstream/no-ai-slop/`, with his license in `LICENSE-MIT`. `src/copy_lint/rules_en.py` is also MIT.
+- **Apache-2.0:** Everything else is by Ipsion Labs. See `LICENSE`. `NOTICE` lists which parts are whose.
+
+## Ipsion
+
+`copy-lint` runs locally and leaves edits to you. [Ipsion](https://ipsion.ai/join/?utm_source=github&utm_medium=oss&utm_campaign=copy-lint) is a paid agent team that drafts, checks, and rewrites in your voice, then sends with your approval.

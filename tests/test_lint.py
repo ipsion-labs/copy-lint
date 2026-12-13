@@ -80,6 +80,10 @@ class ChineseRules(unittest.TestCase):
         got = rules("说白了，关键在于：先跑起来。不是工具的问题，是流程的问题。")
         self.assertTrue({"zh-bottom-line-opener", "zh-colon-reveal", "zh-binary-contrast"} <= got)
 
+    def test_opener_points_at_its_own_line(self):
+        f = [x for x in lint("It works.\n说白了，先跑起来。好的。说穿了，就这样。") if x["rule"] == "zh-bottom-line-opener"]
+        self.assertEqual([(x["line"], x["col"], x["match"]) for x in f], [(2, 1, "说白了"), (2, 13, "说穿了")])
+
     def test_openers_and_questions(self):
         self.assertIn("zh-credential-opener", rules("我踩过很多坑，这个要先备份。"))
         self.assertIn("zh-announce-question", rules("想确认一下，你们用的是哪个版本？"))
