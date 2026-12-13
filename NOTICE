@@ -1,0 +1,18 @@
+copy-lint
+Copyright 2026 Ipsion Labs
+
+This product includes work by Peter Yang, licensed under the MIT License
+(see LICENSE-MIT), from https://github.com/petergyang/no-ai-slop
+at commit 000650b156983f5159695b441477f4e63b25dc85:
+
+  - upstream/no-ai-slop/SKILL.md, upstream/no-ai-slop/eval.md and
+    upstream/no-ai-slop/LICENSE are his files, copied unchanged.
+  - src/copy_lint/rules_en.py turns his English pattern catalog into regular
+    expressions: the pattern names, banned-word list, empty phrases and the
+    suggested fixes come from his SKILL.md. That file stays under the MIT
+    License; Ipsion Labs' regex encoding of it is offered under the same terms.
+
+Everything else (the lint engine, the CLI, the Chinese rules in
+src/copy_lint/rules_zh.py, the short-copy and reply rules, and the tests)
+is by Ipsion Labs and licensed under the Apache License, Version 2.0
+(see LICENSE).

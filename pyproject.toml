@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "copy-lint"
+version = "0.1.0"
+description = "Flag AI-sounding patterns in drafts, in English and Chinese."
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "Apache-2.0 AND MIT"}
+authors = [{name = "Ipsion Labs"}]
+dependencies = []
+
+[project.scripts]
+copy-lint = "copy_lint.lint:main"
+
+[project.urls]
+Upstream = "https://github.com/petergyang/no-ai-slop"
+
+[tool.setuptools.packages.find]
+where = ["src"]
