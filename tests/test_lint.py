@@ -159,5 +159,42 @@ class Cli(unittest.TestCase):
             self.assertEqual(self.run_cli([os.path.join(d, "missing.md")])[0], 2)
 
 
+class TtyErr(io.StringIO):
+    def isatty(self):
+        return True
+
+
+class StarLine(unittest.TestCase):
+    def run_tty(self, stdin, env=None):
+        err, old_in, old_err = TtyErr(), sys.stdin, sys.stderr
+        old_env = os.environ.pop("COPY_LINT_NO_STAR", None)
+        if env:
+            os.environ["COPY_LINT_NO_STAR"] = env
+        sys.stdin, sys.stderr = io.StringIO(stdin), err
+        try:
+            with redirect_stdout(io.StringIO()):
+                code = main(["-"])
+        finally:
+            sys.stdin, sys.stderr = old_in, old_err
+            os.environ.pop("COPY_LINT_NO_STAR", None)
+            if old_env is not None:
+                os.environ["COPY_LINT_NO_STAR"] = old_env
+        return code, err.getvalue()
+
+    def test_clean_run_at_terminal_asks_once(self):
+        code, err = self.run_tty("We shipped on Tuesday.")
+        self.assertEqual(code, 0)
+        self.assertEqual(err.count("github.com/ipsion-labs/copy-lint"), 1)
+
+    def test_no_ask_on_failing_run(self):
+        code, err = self.run_tty("It's not a bug, it's a feature.")
+        self.assertEqual(code, 1)
+        self.assertNotIn("star", err)
+
+    def test_no_ask_when_opted_out_or_piped(self):
+        self.assertNotIn("star", self.run_tty("We shipped on Tuesday.", env="1")[1])
+        self.assertNotIn("star", Cli.run_cli(Cli(), ["-"], stdin="We shipped on Tuesday.")[2])
+
+
 if __name__ == "__main__":
     unittest.main()

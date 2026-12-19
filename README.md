@@ -2,6 +2,8 @@
 
 # copy-lint
 
+English | [简体中文](README.zh-CN.md)
+
 [![License: Apache-2.0 and MIT](https://img.shields.io/badge/license-Apache--2.0%20%2B%20MIT-blue.svg)](NOTICE) ![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue.svg) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen.svg)
 
 **Find stock phrases in English and Chinese drafts. Get the line, column, and a suggested fix in under a minute.**
@@ -75,6 +77,8 @@ A match is a reason to reread a line. It cannot tell you who wrote it. Keep word
 | `--list-rules` | List the rules. |
 
 Use the exit code in CI, a pre-commit hook, or a send button. By default, `0` means clean, `1` means at least one warning, and `2` means bad input. With `--strict`, hints also return a failing result.
+
+After a clean run in a terminal, copy-lint prints one line asking for a GitHub star. It never prints in CI, in a pipe, or with `--json`. Set `COPY_LINT_NO_STAR=1` to turn it off.
 
 ## Use from Python
 

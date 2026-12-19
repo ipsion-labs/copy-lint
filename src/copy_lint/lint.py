@@ -3,6 +3,7 @@
 """copy-lint engine and CLI. No dependencies beyond the standard library."""
 import argparse
 import json
+import os
 import re
 import sys
 
@@ -129,6 +130,17 @@ def _format(name, f):
     return f'{name}:{f["line"]}:{f["col"]}: {f["severity"]} {f["rule"]} "{f["match"]}" | {f["message"]}. Fix: {f["fix"]}'
 
 
+STAR_LINE = ("If copy-lint helped, a GitHub star helps other writers find it: "
+             "https://github.com/ipsion-labs/copy-lint")
+
+
+def _star_ok():
+    # One line, only for a person at a terminal: never in CI, pipes or --json.
+    if os.environ.get("COPY_LINT_NO_STAR"):
+        return False
+    return hasattr(sys.stderr, "isatty") and sys.stderr.isatty()
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="copy-lint",
                                  description="Flag AI-sounding patterns in a draft (English and Chinese).")
@@ -179,6 +191,8 @@ def main(argv=None):
                 print(_format(name, f))
         total = sum(len(v) for v in results.values())
         print(f"{total} finding(s), {failing} failing", file=sys.stderr)
+        if not failing and _star_ok():
+            print(STAR_LINE, file=sys.stderr)
     return 1 if failing else 0
 
 
